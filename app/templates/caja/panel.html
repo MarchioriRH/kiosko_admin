@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Control de Caja - POS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div class="container py-3">
+    <!-- Barra superior -->
+    <div class="d-flex justify-content-between align-items-center mb-3 bg-dark text-white p-2 rounded">
+        <span class="fw-bold fs-5">💰 Control de Caja y Arqueo</span>
+        <div>
+            <a href="/pos" class="btn btn-success btn-sm me-2">🛒 Punto de Venta</a>
+            <a href="/inventario" class="btn btn-outline-light btn-sm">Inventario</a>
+        </div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% if not caja %}
+    <!-- FORMULARIO DE APERTURA DE CAJA -->
+    <div class="card shadow-sm mx-auto mb-4" style="max-width: 500px;">
+        <div class="card-header bg-primary text-white fw-bold">Apertura de Turno</div>
+        <div class="card-body">
+            <form action="{{ url_for('caja.abrir_caja') }}" method="POST">
+                <div class="mb-3">
+                    <label class="form-label">Terminal / Mostrador</label>
+                    <select name="terminal" class="form-select">
+                        <option value="Caja 1">Caja 1 (Principal)</option>
+                        <option value="Caja 2">Caja 2 (Secundaria)</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Efectivo inicial en cajón ($)</label>
+                    <input type="number" step="0.01" name="monto_inicial" class="form-control form-control-lg" value="0.00" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg w-100">Abrir Caja</button>
+            </form>
+        </div>
+    </div>
+
+    {% else %}
+    <!-- PANEL DE CAJA ABIERTA -->
+    <div class="row g-3 mb-4">
+        <!-- Resumen de números -->
+        <div class="col-md-7">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white fw-bold d-flex justify-content-between">
+                    <span>Resumen del Turno ({{ caja.terminal }})</span>
+                    <span class="badge bg-success">Abierta</span>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <tr>
+                            <td>Fondo inicial de cambio:</td>
+                            <td class="text-end fw-bold">$ {{ caja.monto_inicial }}</td>
+                        </tr>
+                        <tr>
+                            <td>(+) Ventas en Efectivo:</td>
+                            <td class="text-end text-success">$ {{ resumen.ventas_efectivo }}</td>
+                        </tr>
+                        <tr>
+                            <td>(+) Ingresos manuales de caja:</td>
+                            <td class="text-end text-success">$ {{ resumen.ingresos_manuales }}</td>
+                        </tr>
+                        <tr>
+                            <td>(-) Retiros / Pagos a proveedores:</td>
+                            <td class="text-end text-danger">$ {{ resumen.egresos_manuales }}</td>
+                        </tr>
+                        <tr class="table-primary fs-5">
+                            <th>Efectivo esperado en cajón:</th>
+                            <th class="text-end">$ {{ resumen.efectivo_esperado }}</th>
+                        </tr>
+                    </table>
+
+                    <hr>
+                    <h6 class="text-muted">Otros medios de cobro (no van al cajón):</h6>
+                    <div class="d-flex justify-content-between small">
+                        <span>Transferencias / QR: <strong>$ {{ resumen.ventas_transferencia }}</strong></span>
+                        <span>Tarjetas: <strong>$ {{ resumen.ventas_tarjeta }}</strong></span>
+                        <span>Total Vendido: <strong>$ {{ resumen.total_ventas }}</strong></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Movimientos y Cierre -->
+        <div class="col-md-5">
+            <!-- Registrar gasto o ingreso -->
+            <div class="card shadow-sm mb-3">
+                <div class="card-header bg-white fw-bold">Registrar Movimiento de Efectivo</div>
+                <div class="card-body">
+                    <form action="{{ url_for('caja.registrar_movimiento') }}" method="POST">
+                        <div class="row g-2 mb-2">
+                            <div class="col-5">
+                                <select name="tipo" class="form-select">
+                                    <option value="egreso">Egreso (-)</option>
+                                    <option value="ingreso">Ingreso (+)</option>
+                                </select>
+                            </div>
+                            <div class="col-7">
+                                <input type="number" step="0.01" name="monto" class="form-control" placeholder="Monto ($)" required>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <input type="text" name="descripcion" class="form-control" placeholder="Ej: Pago proveedor pan, retiro dueño..." required>
+                            <button type="submit" class="btn btn-outline-primary">Guardar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Cerrar turno -->
+            <div class="card shadow-sm border-danger">
+                <div class="card-header bg-danger text-white fw-bold">Cierre de Turno</div>
+                <div class="card-body">
+                    <form action="{{ url_for('caja.cerrar_caja') }}" method="POST" onsubmit="return confirm('¿Confirmas el cierre definitivo de la caja?')">
+                        <label class="form-label">Efectivo físico contado en cajón ($)</label>
+                        <input type="number" step="0.01" name="monto_final_real" class="form-control form-control-lg mb-2" placeholder="0.00" required>
+                        <button type="submit" class="btn btn-danger w-100 fw-bold">Cerrar Caja y Realizar Arqueo</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Listado de movimientos manuales del turno -->
+    {% if caja.movimientos %}
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white fw-bold">Movimientos manuales de este turno</div>
+        <ul class="list-group list-group-flush">
+            {% for m in caja.movimientos %}
+            <li class="list-group-item d-flex justify-content-between">
+                <span>
+                    <span class="badge {{ 'bg-danger' if m.tipo == 'egreso' else 'bg-success' }} me-2">{{ m.tipo|upper }}</span>
+                    {{ m.descripcion }}
+                </span>
+                <strong>$ {{ m.monto }}</strong>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+    {% endif %}
+
+    <!-- Historial de últimos cierres -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-white fw-bold">Últimos Cierres de Caja</div>
+        <div class="table-responsive">
+            <table class="table table-sm mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Terminal</th>
+                        <th>Apertura</th>
+                        <th>Cierre</th>
+                        <th class="text-end">Monto Inicial</th>
+                        <th class="text-end">Efectivo Contado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for h in historial %}
+                    <tr>
+                        <td>{{ h.terminal }}</td>
+                        <td>{{ h.fecha_apertura.strftime('%d/%m %H:%M') }}</td>
+                        <td>{{ h.fecha_cierre.strftime('%d/%m %H:%M') if h.fecha_cierre else '-' }}</td>
+                        <td class="text-end">$ {{ h.monto_inicial }}</td>
+                        <td class="text-end fw-bold">$ {{ h.monto_final_real }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="text-center text-muted py-3">Aún no hay cierres registrados.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="https://jsdelivr.net"></script>
+</body>
+</html>

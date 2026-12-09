@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Punto de Venta - POS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f4f6f9; }
+        .tabla-carrito { max-height: 55vh; overflow-y: auto; }
+        .total-display { font-size: 2.5rem; font-weight: 700; color: #198754; }
+        .resultado-item { cursor: pointer; }
+        .resultado-item:hover { background-color: #e9ecef; }
+    </style>
+</head>
+<body>
+
+<div class="container-fluid py-3">
+    <!-- Barra superior -->
+    <div class="d-flex justify-content-between align-items-center mb-3 bg-dark text-white p-2 rounded">
+        <div>
+            <span class="fw-bold fs-5">🛒 Punto de Venta</span>
+            {% if caja %}
+                <span class="badge bg-success ms-2">{{ caja.terminal }} (Abierta)</span>
+            {% else %}
+                <span class="badge bg-danger ms-2">Caja Cerrada</span>
+            {% endif %}
+        </div>
+        <div>
+            <span class="me-3">Cajero: <strong>{{ current_user.nombre }}</strong></span>
+            <a href="/caja" class="btn btn-outline-light btn-sm">Ir a Caja</a>
+        </div>
+    </div>
+
+    {% if not caja %}
+        <div class="alert alert-warning text-center">
+            <h4>No hay ninguna caja abierta</h4>
+            <p>Debes realizar la apertura de caja antes de registrar ventas.</p>
+            <a href="/caja" class="btn btn-primary">Abrir Caja Ahora</a>
+        </div>
+    {% else %}
+
+    <div class="row g-3">
+        <!-- COLUMNA IZQUIERDA: Buscador y Carrito -->
+        <div class="col-md-8">
+            <div class="card shadow-sm mb-3">
+                <div class="card-body position-relative">
+                    <label for="input-busqueda" class="form-label fw-bold">
+                        Escanear código de barras o buscar por nombre (F2)
+                    </label>
+                    <input type="text" id="input-busqueda" class="form-control form-control-lg" 
+                           placeholder="Escanea el código o escribe el nombre del producto..." autofocus autocomplete="off">
+                    
+                    <!-- Lista desplegable de coincidencias por nombre -->
+                    <div id="lista-resultados" class="list-group position-absolute w-100 shadow" style="z-index: 1000; display: none;"></div>
+                </div>
+            </div>
+
+            <!-- Tabla del Carrito -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-white fw-bold d-flex justify-content-between">
+                    <span>Detalle de la venta</span>
+                    <button class="btn btn-outline-danger btn-sm" onclick="vaciarCarrito()">Vaciar (Esc)</button>
+                </div>
+                <div class="card-body p-0 tabla-carrito">
+                    <table class="table table-striped table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Producto</th>
+                                <th style="width: 130px;">Precio Unit.</th>
+                                <th style="width: 130px;">Cantidad</th>
+                                <th style="width: 130px;">Subtotal</th>
+                                <th style="width: 50px;"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-carrito">
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">
+                                    El carrito está vacío. Escanea un producto para comenzar.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- COLUMNA DERECHA: Totales y Cobro -->
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="text-muted mb-1">TOTAL A COBRAR</h5>
+                    <div class="total-display mb-3" id="texto-total">$ 0.00</div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Método de pago</label>
+                        <select id="select-pago" class="form-select form-select-lg" onchange="toggleEfectivo()">
+                            <option value="efectivo">Efectivo</option>
+                            <option value="transferencia">Transferencia / QR</option>
+                            <option value="tarjeta">Tarjeta Débito / Crédito</option>
+                        </select>
+                    </div>
+
+                    <!-- Calculadora de vuelto (solo visible si es efectivo) -->
+                    <div id="bloque-efectivo" class="p-3 bg-light rounded border mb-3">
+                        <div class="mb-2">
+                            <label class="form-label">Paga con ($)</label>
+                            <input type="number" id="input-paga-con" class="form-control form-control-lg" 
+                                   placeholder="0.00" step="0.01" oninput="calcularVuelto()">
+                        </div>
+                        <div class="d-flex justify-content-between fs-5">
+                            <span>Vuelto:</span>
+                            <strong id="texto-vuelto" class="text-primary">$ 0.00</strong>
+                        </div>
+                    </div>
+
+                    <button id="btn-cobrar" class="btn btn-success btn-lg w-100 py-3 fw-bold" onclick="confirmarVenta()">
+                        ✅ COBRAR VENTA (F9)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+</body>
+
+<script src="{{ url_for('static', filename='js/ventas.js') }}">{{ caja }}</script>
