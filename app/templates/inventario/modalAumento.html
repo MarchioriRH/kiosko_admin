@@ -1,0 +1,34 @@
+<!-- MODAL AUMENTO MASIVO -->
+<div class="modal fade" id="modalAumento" tabindex="-1">
+    <div class="modal-dialog">
+        <form action="{{ url_for('inventario.aumento_masivo') }}" method="POST" class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Actualización Masiva de Precios</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Aplicar a categoría</label>
+                    <select name="categoria" class="form-select">
+                        <option value="TODAS">Todo el catálogo</option>
+                        {% for cat in categorias %}
+                            <option value="{{ cat }}">{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Porcentaje de ajuste (%)</label>
+                    <input type="number" step="0.01" name="porcentaje" class="form-control" placeholder="Ej: 10 para aumentar 10%">
+                </div>
+                <div class="form-check">
+                    <input type="checkbox" name="ajustar_costo" class="form-check-input" id="checkCosto">
+                    <label class="form-check-label" for="checkCosto">Ajustar también el precio de costo</label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Aplicar Ajuste</button>
+            </div>
+        </form>
+    </div>
+</div>

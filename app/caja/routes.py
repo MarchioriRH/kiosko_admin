@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
-from flask import Blueprint, render_template, request, redirect, url_for, flash
+from flask import Blueprint, render_template, request, redirect, url_for, flash, session  
 from flask_login import login_required
 from sqlalchemy import func
 
@@ -72,7 +72,9 @@ def panel_caja():
 @login_required
 def abrir_caja():
     """Abre un nuevo turno de caja con el cambio inicial en el cajón."""
-    if Caja.query.filter_by(estado='abierta').first():
+    numero_terminal = int(request.form.get('numero_terminal', 1))
+    caja_existente = Caja.query.filter_by(numero_terminal=numero_terminal, estado='abierta').first()
+    if caja_existente:
         flash('Ya existe una caja abierta en este momento.', 'warning')
         return redirect(url_for('caja.panel_caja'))
 
@@ -87,6 +89,7 @@ def abrir_caja():
 
     nueva_caja = Caja(
         terminal=terminal,
+        numero_terminal=numero_terminal,
         monto_inicial=monto_inicial,
         estado='abierta'
     )

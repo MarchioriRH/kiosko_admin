@@ -63,7 +63,7 @@ def create_app(config_class=Config):
 
     @app.route('/')
     def index():
-        return redirect(url_for('pos.ventas'))
+        return redirect(url_for('pos.pantalla_ventas'))
 
     return app
 

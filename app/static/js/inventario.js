@@ -1,3 +1,5 @@
+
+
 const modalProd = new bootstrap.Modal(document.getElementById('modalProducto'));
 
 function abrirModalNuevo() {

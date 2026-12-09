@@ -122,7 +122,9 @@
         </div>
     </div>
     {% endif %}
+
+    <h1 class="text-center text-muted mt-5">Sistema POS - Punto de Venta - {{ caja.terminal if caja else 'No disponible' }}</h1>
 </div>
 </body>
 
-<script src="{{ url_for('static', filename='js/ventas.js') }}">{{ caja }}</script>
+<script src="{{ url_for('static', filename='js/ventas.js') }}">{{ caja.numero_terminal if caja else 'No disponible' }}</script>

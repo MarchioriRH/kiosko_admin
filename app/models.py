@@ -51,6 +51,7 @@ class Caja(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     terminal = db.Column(db.String(30), default='Caja 1')  # Útil para 2 terminales
+    numero_terminal = db.Column(db.Integer, nullable=False, default=1)  # 1 o 2 (fijo por mostrador)
     fecha_apertura = db.Column(db.DateTime, default=hora_actual, nullable=False)
     fecha_cierre = db.Column(db.DateTime, nullable=True)
     
