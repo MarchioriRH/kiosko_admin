@@ -1,6 +1,6 @@
 from decimal import Decimal, InvalidOperation
 from flask import Blueprint, render_template, request, redirect, url_for, flash
-from flask_login import login_required
+from flask_login import login_required, current_user
 from sqlalchemy.exc import IntegrityError
 
 from app.models import db, Producto
@@ -37,7 +37,8 @@ def listar_productos():
         productos=productos,
         categorias=categorias,
         q=q,
-        solo_bajo_stock=solo_bajo_stock
+        solo_bajo_stock=solo_bajo_stock,
+        is_admin=current_user.rol == 'admin'  # Pasa la información de rol al template
     )
 
 

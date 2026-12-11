@@ -31,7 +31,7 @@ def cargar_datos_iniciales():
 
         # 3. Abrir una caja inicial de prueba
         if not Caja.query.filter_by(estado='abierta').first():
-            caja = Caja(terminal='Caja 1', numero_terminal=1, monto_inicial=Decimal('10000.00'))
+            caja = Caja(terminal='Caja 1', numero_terminal=1, monto_inicial=Decimal('10000.00'), estado='abierta', usuario_apertura_id=1)
             db.session.add(caja)
 
         db.session.commit()

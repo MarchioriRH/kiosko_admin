@@ -13,7 +13,40 @@
         <span class="fw-bold fs-5">💰 Control de Caja y Arqueo</span>
         <div>
             <a href="/pos" class="btn btn-success btn-sm me-2">🛒 Punto de Venta</a>
-            <a href="/inventario" class="btn btn-outline-light btn-sm">Inventario</a>
+        </div>
+        <div class="dropdown">
+            <button class="btn btn-outline-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                {{ current_user.nombre }}
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li class="px-3 py-2">
+                    <div class="fw-bold">{{ current_user.nombre }}</div>
+                    <div class="text-muted small">{{ current_user.rol|capitalize }}</div>
+                    <div class="text-muted small">{{ current_user.username }}</div>
+                    <div class="small mt-1">
+                        {% if current_user.activo in [True, 1, '1', 'true'] %}
+                        <span class="badge bg-success">Activo</span>
+                        {% else %}
+                        <span class="badge bg-secondary">Inactivo</span>
+                        {% endif %}
+                    </div>
+                    {% if is_admin %}
+                    <div class="text-muted small">
+                        <hr class="dropdown-divider">
+                        <div class="fw-bold">Opciones de Administrador</div>
+                        <div class="small mt-2">
+                            <a class="text-muted text-decoration-none" href="/admin" >Admin</a>
+                        </div>
+                        <div class="small mt-2">
+                            <a class="text-muted text-decoration-none" href="/inventario" class="btn btn-outline-light btn-sm">Inventario</a>            
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}">Cerrar sesión</a></li>
+            </ul>
         </div>
     </div>
 
@@ -37,8 +70,8 @@
                 <div class="mb-3">
                     <label class="form-label">Terminal / Mostrador</label>
                     <select name="terminal" class="form-select">
-                        <option value="Caja 1">Caja 1 (Principal)</option>
-                        <option value="Caja 2">Caja 2 (Secundaria)</option>
+                        <option value="Caja 1" data-terminal="1">Caja 1 (Principal)</option>
+                        <option value="Caja 2" data-terminal="2">Caja 2 (Secundaria)</option>
                     </select>
                 </div>
                 <div class="mb-3">
@@ -162,6 +195,8 @@
                 <thead class="table-light">
                     <tr>
                         <th>Terminal</th>
+                        <th>Usuario Apertura</th>
+                        <th>Usuario Cierre</th>
                         <th>Apertura</th>
                         <th>Cierre</th>
                         <th class="text-end">Monto Inicial</th>
@@ -172,6 +207,8 @@
                     {% for h in historial %}
                     <tr>
                         <td>{{ h.terminal }}</td>
+                        <td>{{ h.usuario_apertura_id if h.usuario_apertura_id else 'Desconocido' }}</td>
+                        <td>{{ h.usuario_cierre_id if h.usuario_cierre_id else 'Desconocido' }}</td>
                         <td>{{ h.fecha_apertura.strftime('%d/%m %H:%M') }}</td>
                         <td>{{ h.fecha_cierre.strftime('%d/%m %H:%M') if h.fecha_cierre else '-' }}</td>
                         <td class="text-end">$ {{ h.monto_inicial }}</td>

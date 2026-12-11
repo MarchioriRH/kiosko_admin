@@ -15,6 +15,40 @@
             <a href="/pos" class="btn btn-success btn-sm me-2">🛒 Ir a Punto de Venta</a>
             <a href="/caja" class="btn btn-outline-light btn-sm">Caja</a>
         </div>
+        <div class="dropdown">
+                <button class="btn btn-outline-light btn-sm dropdown-toggle" type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
+                    {{ current_user.nombre }}
+                </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li class="px-3 py-2">
+                    <div class="fw-bold">{{ current_user.nombre }}</div>
+                    <div class="text-muted small">{{ current_user.rol|capitalize }}</div>
+                    <div class="text-muted small">{{ current_user.username }}</div>
+                    <div class="small mt-1">
+                        {% if current_user.activo in [True, 1, '1', 'true'] %}
+                        <span class="badge bg-success">Activo</span>
+                        {% else %}
+                        <span class="badge bg-secondary">Inactivo</span>
+                        {% endif %}
+                    </div>
+                    {% if is_admin %}
+                    <div class="text-muted small">
+                        <hr class="dropdown-divider">
+                        <div class="fw-bold">Opciones de Administrador</div>
+                        <div class="small mt-2">
+                            <a class="text-muted text-decoration-none" href="/admin" >Admin</a>
+                        </div>
+                        <div class="small mt-2">
+                            <a class="text-muted text-decoration-none" href="/inventario" class="btn btn-outline-light btn-sm">Inventario</a>            
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}">Cerrar sesión</a></li>
+            </ul>
+        </div>  
     </div>
 
     <!-- Mensajes Flash -->

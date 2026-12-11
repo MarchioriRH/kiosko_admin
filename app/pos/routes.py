@@ -58,7 +58,7 @@ def procesar_venta():
     Recibe un JSON desde el carrito del frontend con el formato:
     {
         "caja_id": 1,
-        "numero_terminal": 1,
+        "terminal": 1,
         "metodo_pago": "efectivo",
         "items": [
             {"producto_id": 10, "cantidad": "2"},
@@ -70,17 +70,19 @@ def procesar_venta():
     if not datos or not datos.get('items'):
         return jsonify({'ok': False, 'error': 'El carrito está vacío.'}), 400
 
+    
     caja_id = datos.get('caja_id')
-    numero_terminal = datos.get('numero_terminal')
+    numero_terminal = datos.get('terminal')
     metodo_pago = datos.get('metodo_pago', 'efectivo')
     items = datos['items']
-
+    
     try:
         # 1. Bloqueo inmediato de escritura en SQLite para evitar carreras entre 2 terminales
         db.session.execute(text('BEGIN IMMEDIATE'))
 
         # 2. Validar que la caja exista y siga abierta
-        caja = db.session.get(Caja, numero_terminal)
+        caja = db.session.get(Caja, caja_id)
+
 
         if not caja or caja.estado != 'abierta':
             db.session.rollback()
@@ -91,7 +93,7 @@ def procesar_venta():
             total=Decimal('0.00'),
             metodo_pago=metodo_pago,
             usuario_id=current_user.id,
-            caja_id=numero_terminal
+            caja_id=caja.id,
         )
         db.session.add(nueva_venta)
         db.session.flush()  # Genera el ID de la venta sin confirmar aún la transacción

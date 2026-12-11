@@ -1,5 +1,6 @@
 // ID de la caja abierta inyectado desde Flask
-const CAJA_ID = `{{ caja.id if caja else 'null' }}`;
+const TERMINAL = DATOS_CAJA.numero_terminal;
+const CAJA_ID = DATOS_CAJA.id;
 let carrito = [];
 let timeoutBusqueda = null;
 
@@ -192,6 +193,7 @@ async function confirmarVenta() {
 
     const payload = {
         caja_id: CAJA_ID,
+        terminal: TERMINAL,
         metodo_pago: document.getElementById('select-pago').value,
         items: carrito.map(item => ({
             producto_id: item.producto_id,

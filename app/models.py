@@ -52,11 +52,19 @@ class Caja(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     terminal = db.Column(db.String(30), default='Caja 1')  # Útil para 2 terminales
     numero_terminal = db.Column(db.Integer, nullable=False, default=1)  # 1 o 2 (fijo por mostrador)
+   
+    # Auditoría de cajeros del turno
+    usuario_apertura_id = db.Column(db.Integer, db.ForeignKey('usuarios.id'), nullable=False)
+    usuario_cierre_id = db.Column(db.Integer, db.ForeignKey('usuarios.id'), nullable=True)
+
     fecha_apertura = db.Column(db.DateTime, default=hora_actual, nullable=False)
     fecha_cierre = db.Column(db.DateTime, nullable=True)
     
     monto_inicial = db.Column(db.Numeric(10, 2), default=0.00)
+    monto_esperado = db.Column(db.Numeric(10, 2), nullable=True)    # Calculado por el sistema
     monto_final_real = db.Column(db.Numeric(10, 2), nullable=True)  # Lo que contó el cajero
+    diferencia = db.Column(db.Numeric(10, 2), nullable=True)        # Real - Esperado
+    
     estado = db.Column(db.String(15), default='abierta')  # 'abierta' o 'cerrada'
 
     ventas = db.relationship('Venta', backref='caja', lazy=True)

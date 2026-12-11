@@ -1,13 +1,13 @@
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session  
-from flask_login import login_required
+from flask_login import login_required, current_user
 from sqlalchemy import func
+from app.models import Usuario
 
 from app.models import db, Caja, Venta, MovimientoCaja
 
 caja_bp = Blueprint('caja', __name__)
-
 
 def calcular_resumen_caja(caja):
     """Calcula los totales discriminados por medio de pago y movimientos manuales."""
@@ -64,7 +64,8 @@ def panel_caja():
         'caja/panel.html',
         caja=caja_abierta,
         resumen=resumen,
-        historial=historial
+        historial=historial,
+        is_admin=current_user.rol == 'admin'  # Pasa la información de rol al template
     )
 
 
@@ -72,8 +73,9 @@ def panel_caja():
 @login_required
 def abrir_caja():
     """Abre un nuevo turno de caja con el cambio inicial en el cajón."""
-    numero_terminal = int(request.form.get('numero_terminal', 1))
-    caja_existente = Caja.query.filter_by(numero_terminal=numero_terminal, estado='abierta').first()
+    numero_terminal = int(request.form.get('data-terminal', 1))
+    terminal = request.form.get('terminal', None)
+    caja_existente = Caja.query.filter_by(terminal=terminal, estado='abierta').first()
     if caja_existente:
         flash('Ya existe una caja abierta en este momento.', 'warning')
         return redirect(url_for('caja.panel_caja'))
@@ -89,6 +91,8 @@ def abrir_caja():
 
     nueva_caja = Caja(
         terminal=terminal,
+        usuario_apertura_id=current_user.id,  # Asumiendo que el ID del usuario está en la sesión
+        usuario_cierre_id=None,
         numero_terminal=numero_terminal,
         monto_inicial=monto_inicial,
         estado='abierta'
@@ -156,6 +160,8 @@ def cerrar_caja():
     diferencia = monto_real - resumen['efectivo_esperado']
 
     caja.monto_final_real = monto_real
+    caja.usuario_cierre_id = current_user.id 
+    caja.monto_esperado = resumen['efectivo_esperado']
     caja.fecha_cierre = datetime.now(timezone.utc)
     caja.estado = 'cerrada'
     db.session.commit()

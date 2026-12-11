@@ -28,7 +28,7 @@
         </div>
         <div>
             <span class="me-3">Cajero: <strong>{{ current_user.nombre }}</strong></span>
-            <a href="/caja" class="btn btn-outline-light btn-sm">Ir a Caja</a>
+            <a href="/caja" class="btn btn-outline-light btn-sm">Ir a Caja</a>           
         </div>
     </div>
 
@@ -123,8 +123,14 @@
     </div>
     {% endif %}
 
-    <h1 class="text-center text-muted mt-5">Sistema POS - Punto de Venta - {{ caja.terminal if caja else 'No disponible' }}</h1>
+    <h1 class="text-center text-muted mt-5">Sistema POS - Punto de Venta - {{ (caja.terminal) if caja else 'No disponible' }}</h1>
+    
 </div>
 </body>
-
-<script src="{{ url_for('static', filename='js/ventas.js') }}">{{ caja.numero_terminal if caja else 'No disponible' }}</script>
+<script>
+    const DATOS_CAJA = {
+        id: {{ caja.id }},
+        terminal: {{ caja.numero_terminal }}
+    };
+</script>
+<script src="{{ url_for('static', filename='js/ventas.js') }}">{{ caja }}</script>
