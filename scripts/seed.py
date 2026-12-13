@@ -15,7 +15,7 @@ def cargar_datos_iniciales():
 
         # 1. Crear usuario administrador si no existe
         if not Usuario.query.filter_by(username='admin').first():
-            admin = Usuario(nombre='Administrador', username='admin', rol='admin')
+            admin = Usuario(nombre='Administrador', email='admin@example.com', username='admin', rol='admin')
             admin.set_password('1234')
             db.session.add(admin)
 
