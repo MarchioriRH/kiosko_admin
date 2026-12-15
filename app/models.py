@@ -18,6 +18,7 @@ class Usuario(UserMixin, db.Model):
     password_hash = db.Column(db.String(256), nullable=False)
     rol = db.Column(db.String(20), default='cajero')  # 'admin' o 'cajero'
     activo = db.Column(db.Boolean, default=True)
+    primer_inicio = db.Column(db.Boolean, default=True)  # Para forzar cambio de contraseña en primer inicio
 
     ventas = db.relationship('Venta', backref='vendedor', lazy=True)
 

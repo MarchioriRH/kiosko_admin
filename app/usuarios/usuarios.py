@@ -1,4 +1,4 @@
-from Flask import Blueprint, request, jsonify
+from flask import Blueprint, request, jsonify
 from flask_login import login_required, current_user
 from app.models import db, Usuario
 
@@ -57,7 +57,8 @@ def crear_usuario():
         return jsonify({'error': 'Rol no válido.'}), 400
     if Usuario.query.filter_by(username=username).first():
         return jsonify({'error': 'El nombre de usuario ya existe.'}), 400
-    nuevo_usuario = Usuario(nombre=nombre, username=username, email=email, rol=rol, estado=estado)
+    nuevo_usuario = Usuario(nombre=nombre, username=username, email=email, rol=rol, estado=estado, primer_inicio=True)
+    nuevo_usuario.set_password('1234')  # Contraseña inicial por defecto, se recomienda cambiarla en el primer inicio
     db.session.add(nuevo_usuario)
     db.session.commit()
 
