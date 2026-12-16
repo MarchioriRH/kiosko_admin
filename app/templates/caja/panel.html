@@ -30,19 +30,21 @@
                         <span class="badge bg-secondary">Inactivo</span>
                         {% endif %}
                     </div>
+                    <div class="small mt-2">
+                        <a class="text-muted text-decoration-none" href="{{ url_for('auth.cambiar_contraseña', usuario_id=current_user.id) }}" class="btn btn-outline-light btn-sm">Cambiar contraseña</a>            
+                    </div>
                     {% if is_admin %}
                     <div class="text-muted small">
                         <hr class="dropdown-divider">
                         <div class="fw-bold">Opciones de Administrador</div>
                         <div class="small mt-2">
-                            <a class="text-muted text-decoration-none" href="/admin" >Admin</a>
+                            <a class="text-muted text-decoration-none" href="/usuarios" >Usuarios</a>
                         </div>
                         <div class="small mt-2">
                             <a class="text-muted text-decoration-none" href="/inventario" class="btn btn-outline-light btn-sm">Inventario</a>            
                         </div>
                     </div>
-                    {% endif %}
-                    
+                    {% endif %}                    
                 </li>
                 <li><hr class="dropdown-divider"></li>
                 <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}">Cerrar sesión</a></li>

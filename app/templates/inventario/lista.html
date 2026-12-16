@@ -31,6 +31,9 @@
                         <span class="badge bg-secondary">Inactivo</span>
                         {% endif %}
                     </div>
+                    <div class="small mt-2">
+                        <a class="text-muted text-decoration-none" href="{{ url_for('auth.cambiar_contraseña', usuario_id=current_user.id) }}" class="btn btn-outline-light btn-sm">Cambiar contraseña</a>            
+                    </div>
                     {% if is_admin %}
                     <div class="text-muted small">
                         <hr class="dropdown-divider">

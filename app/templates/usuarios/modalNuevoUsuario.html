@@ -3,21 +3,21 @@
     <div class="modal-dialog">
         <form action="{{ url_for('usuarios.guardar_usuario') }}" method="POST" class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="tituloModal">Usuario</h5>
+                <h5 class="modal-title" id="tituloModal">Nuevo Usuario</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <div class="mb-3">
                     <label for="nombre" class="form-label">Nombre</label>
-                    <input type="text" class="form-control" id="usr-nombre" name="nombre" required>
+                    <input type="text" class="form-control" id="nombre" name="nombre" required>
                 </div>
                 <div class="mb-3">
                     <label for="username" class="form-label">Username</label>
-                    <input type="text" class="form-control" id="usr-username" name="username" required>
+                    <input type="text" class="form-control" id="username" name="username" required>
                 </div>
                 <div class="mb-3">
                     <label for="email" class="form-label">Email</label>
-                    <input type="email" class="form-control" id="usr-email" name="email" required>
+                    <input type="email" class="form-control" id="email" name="email" required>
                 </div>
                 <div class="mb-3">
                     <label for="selectRol" class="form-label">Rol</label>
@@ -31,10 +31,10 @@
                             class="form-check-input"
                             type="checkbox"
                             value=""
-                            id="usr-activo"
+                            id="activo"
                             checked
                         />
-                        <label class="form-check-label" for="usr-activo"> Activo </label>
+                        <label class="form-check-label" for="activo"> Activo </label>
                     </div>                    
                 </div>
             </div>

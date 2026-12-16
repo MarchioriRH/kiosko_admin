@@ -18,9 +18,9 @@ def login():
 
         usuario = Usuario.query.filter_by(username=username).first()
 
-        if usuario.primer_inicio:
+        if usuario and usuario.primer_inicio:
             flash('Debe cambiar su contraseña en el primer inicio de sesión.', 'warning')
-            return redirect(url_for('auth.cambiar_contrasena', usuario_id=usuario.id))
+            return redirect(url_for('auth.cambiar_contraseña', usuario_id=usuario.id))
 
         if usuario and usuario.activo and usuario.check_password(password):
             login_user(usuario)
@@ -43,7 +43,7 @@ def cambiar_contraseña(usuario_id):
 
         if new_password != confirm_password:
             flash('Las contraseñas no coinciden.', 'danger')
-            return redirect(url_for('auth.cambiar_contrasena', usuario_id=usuario.id))
+            return redirect(url_for('auth.cambiar_contraseña', usuario_id=usuario.id))
 
         usuario.set_password(new_password)
         usuario.primer_inicio = False
@@ -52,7 +52,7 @@ def cambiar_contraseña(usuario_id):
         flash('Contraseña cambiada exitosamente. Ahora puede iniciar sesión.', 'success')
         return redirect(url_for('auth.login'))
 
-    return render_template('auth/cambiar_contrasena.html', usuario=usuario)
+    return render_template('auth/cambiar_contraseña.html', usuario=usuario)
 
 @auth_bp.route('/logout')
 @login_required

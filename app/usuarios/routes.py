@@ -59,10 +59,12 @@ def guardar_usuario():
     if Usuario.query.filter_by(username=username).first():
         return jsonify({'error': 'El nombre de usuario ya existe.'}), 400
     nuevo_usuario = Usuario(nombre=nombre, username=username, email=email, rol=rol, activo=activo)
+    nuevo_usuario.set_password('1234')  # Establece una contraseña por defecto
     db.session.add(nuevo_usuario)
     db.session.commit()
 
-    return jsonify({'message': 'Usuario creado exitosamente.', 'id': nuevo_usuario.id}), 201
+    flash('Usuario creado exitosamente.', 'succes')
+    return render_template('usuarios/lista.html', usuarios=Usuario.query.all(), roles=ROLES)
 
 @usuarios_bp.route('/usuarios/<int:usuario_id>', methods=['PUT'])
 @login_required

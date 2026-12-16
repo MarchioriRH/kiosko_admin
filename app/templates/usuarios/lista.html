@@ -20,7 +20,7 @@
                     {{ current_user.nombre }}
                 </button>
             <ul class="dropdown-menu dropdown-menu-end">
-                <li class="px-3 py-2">
+                <li class="px-3 py-4">
                     <div class="fw-bold">{{ current_user.nombre }}</div>
                     <div class="text-muted small">{{ current_user.rol|capitalize }}</div>
                     <div class="text-muted small">{{ current_user.username }}</div>
@@ -31,6 +31,9 @@
                         <span class="badge bg-secondary">Inactivo</span>
                         {% endif %}
                     </div>
+                    <div class="small mt-2">
+                        <a class="text-muted text-decoration-none" href="{{ url_for('auth.cambiar_contraseña', usuario_id=current_user.id) }}">Cambiar contraseña</a>            
+                    </div>
                     {% if is_admin %}
                     <div class="text-muted small">
                         <hr class="dropdown-divider">
@@ -40,10 +43,9 @@
                         </div>
                         <div class="small mt-2">
                             <a class="text-muted text-decoration-none" href="/inventario" class="btn btn-outline-light btn-sm">Inventario</a>            
-                        </div>
+                        </div>                        
                     </div>
                     {% endif %}
-                    
                 </li>
                 <li><hr class="dropdown-divider"></li>
                 <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}">Cerrar sesión</a></li>
@@ -63,15 +65,6 @@
         {% endif %}
     {% endwith %}
 
-    <label for="rol" class="form-label">Rol</label>
-        <select class="form-select" id="usr-rol" name="rol" required>
-            <option value="">Seleccione un rol</option>
-            {% for rol in roles %}
-                <option value="{{ rol.id }}">{{ rol }}</option>
-            {% endfor %}
-    </select>
-
-
     <!-- Barra de acciones y filtros -->
     <div class="card shadow-sm mb-3">
         <div class="card-body">
@@ -80,7 +73,7 @@
                     <form method="GET" class="d-flex gap-2">
                         <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Buscar por nombre, email o rol...">
                         <button type="submit" class="btn btn-primary">Buscar</button>                        
-                        <a href="{{ url_for('usuarios.obtener_usuarios') }}" class="btn btn-outline-secondary">Limpiar</a>
+                        <a href="{{ url_for('usuarios.listar_usuarios') }}" class="btn btn-outline-secondary">Limpiar</a>
                         
                     </form>
                 </div>
@@ -111,9 +104,9 @@
                     {% for u in usuarios %}
                     <tr class="{% if not u.estado %}table-secondary{% endif %}">
                         <td class="fw-bold">{{ u.nombre }}</td>
-                        <td><span class="badge bg-secondary">{{ u.username }}</span></td>
+                        <td><span class="badge bg-secondary fs-6">{{ u.username }}</span></td>
                         <td class="text-muted">{{ u.email }}</td>
-                        <td><span class="badge bg-info">{{ u.rol }}</span></td>
+                        <td><span class="badge bg-info fs-6">{{ u.rol }}</span></td>
                         <td>
                             <span class="badge {{ 'bg-danger' if not u.activo else 'bg-success' }} fs-6">
                                 {% if u.activo %}Activo{% else %}Inactivo{% endif %}
@@ -121,12 +114,11 @@
                         </td>
                         <td class="text-end">
                             <button class="btn btn-sm btn-outline-secondary"
-                                    usr-id="{{ u.id }}"
-                                    usr-nombre="{{ u.nombre }}"
-                                    usr-username="{{ u.username }}"
-                                    usr-email="{{ u.email }}"
-                                    usr-rol="{{ u.rol }}"
-                                    usr-activo="{{ u.activo }}"
+                                    data-nombre="{{ u.nombre }}"
+                                    data-username="{{ u.username }}"
+                                    data-email="{{ u.email }}"
+                                    data-rol="{{ u.rol }}"
+                                    data-activo="{{ u.activo }}"
                                     onclick="abrirModalEditarUsuario(this)">
                                 Editar
                             </button>
