@@ -1,5 +1,7 @@
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, request, jsonify, render_template, redirect, url_for, flash
 from flask_login import login_required, current_user
+from sqlalchemy.exc import IntegrityError
+
 from app.models import db, Usuario
 
 usuarios_bp = Blueprint('usuarios', __name__)
@@ -18,7 +20,7 @@ def obtener_usuarios():
             'username': usuario.username,
             'email': usuario.email,
             'rol': usuario.rol,
-            'estado': usuario.estado
+            'activo': usuario.activo
         }
         for usuario in usuarios
     ]
@@ -35,20 +37,19 @@ def obtener_usuario(usuario_id):
         'username': usuario.username,
         'email': usuario.email,
         'rol': usuario.rol,
-        'estado': usuario.estado
+        'activo': usuario.activo
     }
     return jsonify(usuario_data), 200
 
 @usuarios_bp.route('/usuarios', methods=['POST'])
 @login_required
-def crear_usuario():
+def guardar_usuario():
     """Crea un nuevo usuario en el sistema."""
-    data = request.get_json()
-    nombre = data.get('nombre')
-    username = data.get('username')
-    email = data.get('email')
-    rol = data.get('rol')
-    estado = data.get('estado', 'activo')
+    nombre = request.form.get('nombre')
+    username = request.form.get('username')
+    email = request.form.get('email')
+    rol = request.form.get('rol')
+    activo = request.form.get('activo')
 
     if not nombre or not username or not email or not rol:
         return jsonify({'error': 'Todos los campos son obligatorios.'}), 400
@@ -57,8 +58,7 @@ def crear_usuario():
         return jsonify({'error': 'Rol no válido.'}), 400
     if Usuario.query.filter_by(username=username).first():
         return jsonify({'error': 'El nombre de usuario ya existe.'}), 400
-    nuevo_usuario = Usuario(nombre=nombre, username=username, email=email, rol=rol, estado=estado, primer_inicio=True)
-    nuevo_usuario.set_password('1234')  # Contraseña inicial por defecto, se recomienda cambiarla en el primer inicio
+    nuevo_usuario = Usuario(nombre=nombre, username=username, email=email, rol=rol, activo=activo)
     db.session.add(nuevo_usuario)
     db.session.commit()
 
@@ -74,10 +74,44 @@ def actualizar_usuario(usuario_id):
     usuario.username = data.get('username', usuario.username)
     usuario.email = data.get('email', usuario.email)
     usuario.rol = data.get('rol', usuario.rol)
-    usuario.estado = data.get('estado', usuario.estado)
+    usuario.activo = data.get('activo', usuario.activo) 
 
     db.session.commit()
     return jsonify({'message': 'Usuario actualizado exitosamente.'}), 200  
+
+@usuarios_bp.route('/usuarios/<int:usuario_id>', methods=['DELETE'])
+@login_required
+def desactivar_usuario(usuario_id):
+    """Elimina un usuario del sistema."""
+    usuario = Usuario.query.get_or_404(usuario_id)
+    usuario.activo = False  # Cambia el estado a inactivo en lugar de eliminarlo físicamente
+    db.session.commit()
+    return jsonify({'message': 'Usuario desactivado exitosamente.'}), 200
+
+@usuarios_bp.route('/', methods=['GET'])
+@login_required
+def listar_usuarios():
+    """Muestra todos los usuarios, con filtro opcional por búsqueda o stock bajo."""
+    q = request.args.get('q', '').strip()             
+    
+    query = Usuario.query
+
+    if q:
+        query = query.filter(
+            (Usuario.nombre.ilike(f'%{q}%')) |
+            (Usuario.username == q) |
+            (Usuario.email.ilike(f'%{q}%'))
+        )
+    
+    usuarios = query.order_by(Usuario.nombre.asc()).all()
+    
+    return render_template(
+        'usuarios/lista.html',
+        usuarios=usuarios,
+        q=q,
+        is_admin=current_user.rol == 'admin',  # Pasa la información de rol al template
+        roles=ROLES  # Pasa la lista de roles al template para el modal de creación/edición
+    )
 
 @login_required
 def is_admin():

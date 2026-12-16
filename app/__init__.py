@@ -61,6 +61,9 @@ def create_app(config_class=Config):
     from app.caja.routes import caja_bp
     app.register_blueprint(caja_bp, url_prefix='/caja')
 
+    from app.usuarios.routes import usuarios_bp
+    app.register_blueprint(usuarios_bp, url_prefix='/usuarios')
+
     @app.route('/')
     def index():
         return redirect(url_for('pos.pantalla_ventas'))
