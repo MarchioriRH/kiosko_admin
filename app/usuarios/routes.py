@@ -81,14 +81,26 @@ def actualizar_usuario(usuario_id):
     db.session.commit()
     return jsonify({'message': 'Usuario actualizado exitosamente.'}), 200  
 
-@usuarios_bp.route('/usuarios/<int:usuario_id>', methods=['DELETE'])
+@usuarios_bp.route('/desactivar_usuario/<int:usuario_id>', methods=['POST'])
 @login_required
 def desactivar_usuario(usuario_id):
-    """Elimina un usuario del sistema."""
+    """Desactiva un usuario del sistema."""
     usuario = Usuario.query.get_or_404(usuario_id)
     usuario.activo = False  # Cambia el estado a inactivo en lugar de eliminarlo físicamente
     db.session.commit()
-    return jsonify({'message': 'Usuario desactivado exitosamente.'}), 200
+    flash('Usuario desactivado exitosamente.', 'succes' ), 200
+    return render_template('usuarios/lista.html', usuarios=Usuario.query.all(), roles=ROLES)
+
+
+@usuarios_bp.route('/activar_usuario/<int:usuario_id>', methods=['POST'])
+@login_required
+def activar_usuario(usuario_id):
+    """Desactiva un usuario del sistema."""
+    usuario = Usuario.query.get_or_404(usuario_id)
+    usuario.activo = True  # Cambia el estado a inactivo en lugar de eliminarlo físicamente
+    db.session.commit()
+    flash('Usuario activado exitosamente.', 'succes' ), 200
+    return render_template('usuarios/lista.html', usuarios=Usuario.query.all(), roles=ROLES)
 
 @usuarios_bp.route('/', methods=['GET'])
 @login_required
