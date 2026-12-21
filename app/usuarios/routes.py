@@ -64,7 +64,7 @@ def guardar_usuario():
     db.session.commit()
 
     flash('Usuario creado exitosamente.', 'succes')
-    return render_template('usuarios/lista.html', usuarios=Usuario.query.all(), roles=ROLES)
+    return render_template('usuarios/lista.html', usuarios=Usuario.query.all(), roles=ROLES, is_admin=current_user.rol == 'admin')  # Pasa la información de rol al template
 
 @usuarios_bp.route('/usuarios/<int:usuario_id>', methods=['PUT'])
 @login_required
@@ -89,7 +89,7 @@ def desactivar_usuario(usuario_id):
     usuario.activo = False  # Cambia el estado a inactivo en lugar de eliminarlo físicamente
     db.session.commit()
     flash('Usuario desactivado exitosamente.', 'succes' ), 200
-    return render_template('usuarios/lista.html', usuarios=Usuario.query.all(), roles=ROLES)
+    return render_template('usuarios/lista.html', usuarios=Usuario.query.all(), roles=ROLES, is_admin=current_user.rol == 'admin')  # Pasa la información de rol al template
 
 
 @usuarios_bp.route('/activar_usuario/<int:usuario_id>', methods=['POST'])
@@ -100,7 +100,7 @@ def activar_usuario(usuario_id):
     usuario.activo = True  # Cambia el estado a inactivo en lugar de eliminarlo físicamente
     db.session.commit()
     flash('Usuario activado exitosamente.', 'succes' ), 200
-    return render_template('usuarios/lista.html', usuarios=Usuario.query.all(), roles=ROLES)
+    return render_template('usuarios/lista.html', usuarios=Usuario.query.all(), roles=ROLES, is_admin=current_user.rol == 'admin')  # Pasa la información de rol al template
 
 @usuarios_bp.route('/', methods=['GET'])
 @login_required

@@ -21,13 +21,8 @@
                 </div>
                 {% if current_user.rol == 'admin' %}
                 <div class="mb-3">
-                    <label for="rol" class="form-label">Rol</label>
-                    <select class="form-select" id="#rol" name="rol" required>
-                        <option value="">Seleccione un rol</option>
-                        {% for rol in roles %}
-                            <option value="{{ rol.id }}">{{ rol }}</option>
-                        {% endfor %}
-                    </select>
+                    <label for="editRol" class="form-label">Rol</label>
+                    <select class="form-select" id="editRol" name="rol" required></select>
                 </div>                
                 <div class="mb-3">                    
                     <div class="form-check">

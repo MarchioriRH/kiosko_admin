@@ -28,6 +28,10 @@ def login():
             siguiente = request.args.get('next')
             return redirect(siguiente or url_for('pos.pantalla_ventas'))
 
+        if usuario and not usuario.activo:
+            flash('Su cuenta está desactivada. Contacte al administrador.', 'danger')
+            return redirect(url_for('auth.login'))
+
         flash('Usuario o contraseña incorrectos.', 'danger')
 
     return render_template('auth/login.html')
