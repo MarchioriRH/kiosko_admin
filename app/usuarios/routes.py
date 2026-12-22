@@ -50,36 +50,89 @@ def guardar_usuario():
     email = request.form.get('email')
     rol = request.form.get('rol')
     activo = request.form.get('activo')
+    error = False
 
     if not nombre or not username or not email or not rol:
-        return jsonify({'error': 'Todos los campos son obligatorios.'}), 400
+        flash('Todos los campos son obligatorios.', 'danger')
 
     if rol not in ROLES:
-        return jsonify({'error': 'Rol no válido.'}), 400
+        error = True
+        flash('Rol no válido.', 'danger')
+    
     if Usuario.query.filter_by(username=username).first():
-        return jsonify({'error': 'El nombre de usuario ya existe.'}), 400
-    nuevo_usuario = Usuario(nombre=nombre, username=username, email=email, rol=rol, activo=activo)
-    nuevo_usuario.set_password('1234')  # Establece una contraseña por defecto
-    db.session.add(nuevo_usuario)
-    db.session.commit()
+        error = True
+        flash('El nombre de usuario ya existe.', 'danger')
 
-    flash('Usuario creado exitosamente.', 'succes')
+    if Usuario.query.filter_by(email=email).first():
+        error = True
+        flash('El mail ya existe.', 'danger')
+
+    if not error:
+        nuevo_usuario = Usuario(nombre=nombre, username=username, email=email, rol=rol, activo=activo)
+        nuevo_usuario.set_password('1234')  # Establece una contraseña por defecto
+        db.session.add(nuevo_usuario)
+        db.session.commit()
+        flash('Usuario creado exitosamente.', 'success')
+
+    # TODO: Hacer que, si hay algun error, muestre nuevamente el modal con los datos
+    #       insertados para poder editar los que este mal.
+    
     return render_template('usuarios/lista.html', usuarios=Usuario.query.all(), roles=ROLES, is_admin=current_user.rol == 'admin')  # Pasa la información de rol al template
 
-@usuarios_bp.route('/usuarios/<int:usuario_id>', methods=['PUT'])
+@usuarios_bp.route('/actualizar_usuario/<int:usuario_id>', methods=['POST'])
 @login_required
 def actualizar_usuario(usuario_id):
     """Actualiza los detalles de un usuario existente."""
-    usuario = Usuario.query.get_or_404(usuario_id)
-    data = request.get_json()
-    usuario.nombre = data.get('nombre', usuario.nombre)
-    usuario.username = data.get('username', usuario.username)
-    usuario.email = data.get('email', usuario.email)
-    usuario.rol = data.get('rol', usuario.rol)
-    usuario.activo = data.get('activo', usuario.activo) 
+    nuevo_nombre = request.form.get('nombre')
+    nuevo_username = request.form.get('username').strip().lower()
+    nuevo_email = request.form.get('email').strip().lower()
+    nuevo_rol = request.form.get('rol')
+    nuevo_activo = request.form.get('activo')
+    if nuevo_activo != '':
+        nuevo_activo = True
+    else:
+        nuevo_activo = False
+    # breakpoint()
+    error = False
 
-    db.session.commit()
-    return jsonify({'message': 'Usuario actualizado exitosamente.'}), 200  
+    error = False
+    if not nuevo_nombre or not nuevo_username or not nuevo_email or not nuevo_rol:
+            flash('Todos los campos son obligatorios.', 'danger')
+    
+    if nuevo_rol not in ROLES:
+        error = True
+        flash('Rol no válido.', 'danger')
+
+    username_existente = Usuario.query.filter(
+            Usuario.username == nuevo_username,
+            Usuario.id != usuario_id
+        ).first()   
+    
+    if username_existente:
+        error = True
+        flash('El nombre de usuario ya existe.', 'danger')
+
+    email_existente = Usuario.query.filter(
+        Usuario.email == nuevo_email,
+        Usuario.id != usuario_id
+    ).first()
+
+    if email_existente:
+        error = True
+        flash('El mail ya existe.', 'danger')
+    
+    
+    if not error:    
+        usuario = Usuario.query.get_or_404(usuario_id)
+        usuario.nombre = nuevo_nombre
+        usuario.username = nuevo_username
+        usuario.email = nuevo_email
+        usuario.rol = nuevo_rol
+        usuario.activo = nuevo_activo
+        db.session.commit()
+        flash('Usuario editado exitosamente.', 'success')
+
+    return render_template('usuarios/lista.html', usuarios=Usuario.query.all(), roles=ROLES, is_admin=current_user.rol == 'admin')  # Pasa la información de rol al template  
 
 @usuarios_bp.route('/desactivar_usuario/<int:usuario_id>', methods=['POST'])
 @login_required
@@ -88,7 +141,7 @@ def desactivar_usuario(usuario_id):
     usuario = Usuario.query.get_or_404(usuario_id)
     usuario.activo = False  # Cambia el estado a inactivo en lugar de eliminarlo físicamente
     db.session.commit()
-    flash('Usuario desactivado exitosamente.', 'succes' ), 200
+    flash('Usuario desactivado exitosamente.', 'success' ), 200
     return render_template('usuarios/lista.html', usuarios=Usuario.query.all(), roles=ROLES, is_admin=current_user.rol == 'admin')  # Pasa la información de rol al template
 
 
@@ -99,7 +152,7 @@ def activar_usuario(usuario_id):
     usuario = Usuario.query.get_or_404(usuario_id)
     usuario.activo = True  # Cambia el estado a inactivo en lugar de eliminarlo físicamente
     db.session.commit()
-    flash('Usuario activado exitosamente.', 'succes' ), 200
+    flash('Usuario activado exitosamente.', 'success' ), 200
     return render_template('usuarios/lista.html', usuarios=Usuario.query.all(), roles=ROLES, is_admin=current_user.rol == 'admin')  # Pasa la información de rol al template
 
 @usuarios_bp.route('/', methods=['GET'])

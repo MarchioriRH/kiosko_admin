@@ -1,12 +1,15 @@
 <!-- MODAL EDITAR USUARIO -->
 <div class="modal fade" id="modalEditarUsuario" tabindex="-1">
     <div class="modal-dialog">
-        <form action="" method="POST" class="modal-content">
+        <form id="formEditarUsuario" data-action-base="{{ url_for ('usuarios.actualizar_usuario', usuario_id=0) }}" method="POST" class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="#tituloModal">Editar Perfil</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
+                <div class="mb-3">
+                    <h5>User Id: <span id="userId" name="id"></span></h5>
+                </div>
                 <div class="mb-3">
                     <label for="nombre" class="form-label">Nombre</label>
                     <input type="text" class="form-control" id="#nombre" name="nombre" required>
@@ -31,6 +34,7 @@
                             type="checkbox"
                             value=""
                             id="#activo"
+                            name="activo"
                             checked
                         />
                         <label class="form-check-label" for="activo"> Activo </label>
