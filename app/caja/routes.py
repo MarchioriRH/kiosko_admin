@@ -9,6 +9,8 @@ from app.models import db, Caja, Venta, MovimientoCaja
 
 caja_bp = Blueprint('caja', __name__)
 
+
+
 def calcular_resumen_caja(caja):
     """Calcula los totales discriminados por medio de pago y movimientos manuales."""
     # Total de ventas completadas agrupadas por método de pago
@@ -92,7 +94,9 @@ def abrir_caja():
     nueva_caja = Caja(
         terminal=terminal,
         usuario_apertura_id=current_user.id,  # Asumiendo que el ID del usuario está en la sesión
+        usuario_apertura_nombre=Usuario.query.get_or_404(current_user.id).nombre,
         usuario_cierre_id=None,
+        usuario_cierre_nombre=None,
         numero_terminal=numero_terminal,
         monto_inicial=monto_inicial,
         estado='abierta'
@@ -161,6 +165,7 @@ def cerrar_caja():
 
     caja.monto_final_real = monto_real
     caja.usuario_cierre_id = current_user.id 
+    caja.usuario_cierre_nombre = Usuario.query.get_or_404(current_user.id).nombre
     caja.monto_esperado = resumen['efectivo_esperado']
     caja.fecha_cierre = datetime.now(timezone.utc)
     caja.estado = 'cerrada'

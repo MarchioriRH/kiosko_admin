@@ -197,7 +197,9 @@
                 <thead class="table-light">
                     <tr>
                         <th>Terminal</th>
+                        <th>Id</th>
                         <th>Usuario Apertura</th>
+                        <th>Id</th>
                         <th>Usuario Cierre</th>
                         <th>Apertura</th>
                         <th>Cierre</th>
@@ -210,7 +212,9 @@
                     <tr>
                         <td>{{ h.terminal }}</td>
                         <td>{{ h.usuario_apertura_id if h.usuario_apertura_id else 'Desconocido' }}</td>
+                        <td>{{ h.usuario_apertura_nombre if h.usuario_apertura_nombre else 'Desconocido'}}</td>
                         <td>{{ h.usuario_cierre_id if h.usuario_cierre_id else 'Desconocido' }}</td>
+                        <td>{{ h.usuario_cierre_nombre if h.usuario_cierre_nombre else 'Desconocido'}}</td>
                         <td>{{ h.fecha_apertura.strftime('%d/%m %H:%M') }}</td>
                         <td>{{ h.fecha_cierre.strftime('%d/%m %H:%M') if h.fecha_cierre else '-' }}</td>
                         <td class="text-end">$ {{ h.monto_inicial }}</td>

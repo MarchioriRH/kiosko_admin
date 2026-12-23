@@ -57,7 +57,9 @@ class Caja(db.Model):
    
     # Auditoría de cajeros del turno
     usuario_apertura_id = db.Column(db.Integer, db.ForeignKey('usuarios.id'), nullable=False)
+    usuario_apertura_nombre = db.Column(db.String(50), nullable=False, default="Indefinido")
     usuario_cierre_id = db.Column(db.Integer, db.ForeignKey('usuarios.id'), nullable=True)
+    usuario_cierre_nombre = db.Column(db.String(50), nullable=False, default="Indefinido")
 
     fecha_apertura = db.Column(db.DateTime, default=hora_actual, nullable=False)
     fecha_cierre = db.Column(db.DateTime, nullable=True)
