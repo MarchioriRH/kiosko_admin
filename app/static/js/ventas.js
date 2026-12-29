@@ -211,6 +211,11 @@ async function confirmarVenta() {
 
         if (data.ok) {
             alert(`✅ Venta #${data.venta_id} registrada por $ ${data.total}`);
+            window.open(
+                `/pos/ventas/${data.venta_id}/ticket`,
+                'ticketCompra',
+                'width=360,height=640'
+            );
             vaciarCarrito();
         } else {
             alert(`⚠️ Error: ${data.error}`);

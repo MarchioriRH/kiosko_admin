@@ -156,3 +156,108 @@ def procesar_venta():
         # Error técnico de base de datos: revierte todo
         db.session.rollback()
         return jsonify({'ok': False, 'error': 'Error interno al guardar la venta.'}), 500
+
+@pos_bp.route('/ventas/<int:venta_id>/ticket')
+@login_required
+def ver_ticket(venta_id):
+    venta = Venta.query.get_or_404(venta_id)
+    return render_template('pos/ticket.html', venta=venta)
+
+@pos_bp.route('/historial_ventas', methods=['GET'])
+@login_required
+def historial_ventas():
+    historial = Venta.query.all()
+
+    return render_template(
+        'pos/historial_ventas.html',
+        historial=historial,
+        is_admin=current_user.rol == 'admin'  # Pasa la información de rol al template
+    )
+
+@pos_bp.route('/anular_venta/<int:venta_id>', methods=['POST'])
+@login_required
+def anular_venta(venta_id):
+    venta_nula = Venta.query.get_or_404(venta_id)
+
+    detalle_venta_nula = DetalleVenta.query.get_or_404(venta_id)
+    # breakpoint()
+    try:
+        # 1. Bloqueo inmediato de escritura en SQLite para evitar carreras entre 2 terminales
+        db.session.execute(text('BEGIN IMMEDIATE'))
+
+        # 2. Validar que la caja exista y siga abierta
+        caja = Caja.query.filter_by(estado='abierta')       
+
+        breakpoint()
+        
+        if not caja:
+            db.session.rollback()
+            return jsonify({'ok': False, 'error': 'No hay cajas abiertas.'}), 400
+
+        # 3. Crear la cabecera de la venta (el total se calcula en el servidor, nunca confiar en el cliente)
+        nota_credito = Venta(
+            total=Decimal('0.00'),
+            metodo_pago='efectivo',
+            usuario_id=current_user.id,
+            caja_id=caja.id,
+        )
+        db.session.add(nota_credito)
+        db.session.flush()  # Genera el ID de la venta sin confirmar aún la transacción
+
+        total_venta = Decimal('0.00')
+
+        items = venta_nula
+
+        # 4. Recorrer cada producto, validar stock y descontar
+        for item in detalle_venta_nula:
+            prod_id = int(item['producto_id'])
+            cantidad = Decimal(str(item['cantidad']))           
+
+            producto = db.session.get(Producto, prod_id)
+            # if not producto or not producto.activo:
+            #     raise ValueError(f'El producto ID {prod_id} no existe o está inactivo.')
+
+            # # Validación de stock disponible
+            # if producto.stock_actual < cantidad:
+            #     raise ValueError(
+            #         f'Stock insuficiente para "{producto.nombre}". '
+            #         f'Disponible: {producto.stock_actual}, solicitado: {cantidad}.'
+            #     )
+
+            # Se agrega la devolucion al inventario
+            producto.stock_actual += cantidad
+
+            # Cálculo el subtotal a devolver usando el precio real de la base de datos
+            precio_unitario = producto.precio_venta * -1
+            subtotal = (precio_unitario * cantidad).quantize(Decimal('0.01'))
+            total_venta += subtotal
+
+            detalle = DetalleVenta(
+                venta_id=nota_credito.id,
+                producto_id=producto.id,
+                cantidad=cantidad,
+                precio_unitario=precio_unitario,
+                subtotal=subtotal
+            )
+            db.session.add(detalle)
+
+        # 5. Asignar el total calculado y confirmar toda la operación junta
+        nota_credito.total = total_venta
+        db.session.commit()
+
+        return jsonify({
+            'ok': True,
+            'venta_id': nota_credito.id,
+            'total': str(nota_credito.total),
+            'mensaje': 'Nota de crédito registrada correctamente.'
+        }), 201
+
+    except ValueError as e:
+        # Error de negocio (ej. falta de stock): revierte todo sin dejar nada guardado a medias
+        db.session.rollback()
+        return jsonify({'ok': False, 'error': str(e)}), 400
+
+    except SQLAlchemyError as e:
+        # Error técnico de base de datos: revierte todo
+        db.session.rollback()
+        return jsonify({'ok': False, 'error': 'Error interno al guardar la venta.'}), 500
